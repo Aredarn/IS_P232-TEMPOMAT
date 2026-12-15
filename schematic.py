@@ -1,4 +1,5 @@
-"""IS200 ESP32 tempomat – kapcsolási rajz (hálócímkés), a netlist.py-val egyezően."""
+"""IS200 ESP32 cruise control - schematic (net-label style), consistent with netlist.py."""
+import sys
 import schemdraw
 import schemdraw.elements as elm
 schemdraw.config(fontsize=9, lw=1.1, font='DejaVu Sans')
@@ -6,7 +7,7 @@ schemdraw.config(fontsize=9, lw=1.1, font='DejaVu Sans')
 NETC = '#1f5fbf'
 
 def tag(d, xy, name, side='right', L=0.8):
-    """rövid vezeték + hálócímke"""
+    """short wire + net label"""
     x, y = xy
     if side == 'right':
         d.add(elm.Line().at((x, y)).to((x + L, y)))
@@ -51,28 +52,27 @@ def ic(d, xy, name, label, pins, w=4.0, spacing=1.0):
             tag(d, a, net, {'top': 'up', 'bottom': 'down'}.get(side, side), L=1.5 if side == 'top' else 0.6)
     return e
 
-with schemdraw.Drawing(file='schematic.svg', show=False, canvas='svg') as d:
+# usage: python3 schematic.py [out.svg|out.png|out.pdf]   (default: schematic.svg)
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'schematic.svg'
+with schemdraw.Drawing(file=OUT, show=False, canvas='svg' if OUT.endswith('.svg') else 'matplotlib', dpi=90) as d:
     d.config(unit=2.2)
-    title(d, (0, 33.5), 'IS200 ESP32 tempomat · kapcsolási rajz v1.0 (2026-12)   ·   a kék nevek hálócímkék: az azonos nevűek össze vannak kötve')
+    title(d, (0, 33.5), 'IS200 ESP32 cruise control · schematic v1.0 (2026-12)   ·   blue names are net labels: nets with the same name are connected')
 
-    # ---------------- Csatlakozók ----------------
-    title(d, (0, 31.6), 'Csatlakozók')
+    # ---------------- Connectors ----------------
+    title(d, (0, 31.6), 'Connectors')
     box(d, -0.4, 20.4, 11.6, 31.2)
-    x1 = ic(d, (1.6, 27.4), 'X1', 'Micro-Fit 6p (E5 pedál)', [
+    x1 = ic(d, (1.6, 27.4), 'X1', 'Micro-Fit 6p (E5 pedal)', [
         ('right', 1, '1', 'VPA_IN'), ('right', 2, '2', 'VPA2_IN'), ('right', 3, '3', 'VPA_OUT'),
         ('right', 4, '4', 'VPA2_OUT'), ('right', 5, '5', 'VC'), ('right', 6, '6', 'E2')], w=1.4, spacing=0.8)
-    for i, s in enumerate(['VPA a pedál felől (E5-15 kötegvég)', 'VPA2 a pedál felől (E5-16 kötegvég)', 'VPA az ECU felé (új saru E5-15)',
-                           'VPA2 az ECU felé (új saru E5-16)', 'VC 5 V (E5-2)', 'E2 szenzorföld (E5-18)']):
-        pass
-    x2 = ic(d, (7.4, 26.6), 'X2', 'Micro-Fit 8p (12 V jelek)', [
+    x2 = ic(d, (7.4, 26.6), 'X2', 'Micro-Fit 8p (12 V signals)', [
         ('right', 1, '1', '+12V_IN'), ('right', 2, '2', 'GND'), ('right', 3, '3', 'ST1'),
         ('right', 4, '4', 'STP'), ('right', 5, '5', 'CCS'), ('right', 6, '6', 'SPD'),
         ('right', 7, '7', None), ('right', 8, '8', None)], w=1.4, spacing=0.8)
-    d.add(elm.Label().at((-0.2, 22.0)).label('X1 (E5 felé):\n1–2 be a pedálról\n3–4 ki az ECU-ra\n5 VC (E5-2)\n6 E2 (E5-18)', halign='left', fontsize=8, color='#555'))
-    d.add(elm.Label().at((5.6, 21.6)).label('X2: 1 +B (E2-16, 1 A bizt.)\n2 GND (E5-17)  3 ST1− (E3-12)\n4 STP (E3-6)  5 CCS (E3-22)\n6 SPD (E3-28)  7–8 szabad', halign='left', fontsize=8, color='#555'))
+    d.add(elm.Label().at((-0.2, 22.0)).label('X1 (to E5):\n1–2 in from the pedal\n3–4 out to the ECU\n5 VC (E5-2)\n6 E2 (E5-18)', halign='left', fontsize=8, color='#555'))
+    d.add(elm.Label().at((5.6, 21.6)).label('X2: 1 +B (E2-16, 1 A fuse)\n2 GND (E5-17)  3 ST1− (E3-12)\n4 STP (E3-6)  5 CCS (E3-22)\n6 SPD (E3-28)  7–8 free', halign='left', fontsize=8, color='#555'))
 
-    # ---------------- Táp ----------------
-    title(d, (12.5, 31.6), 'Táp: +B → 5 V')
+    # ---------------- Power ----------------
+    title(d, (12.5, 31.6), 'Power: +B → 5 V')
     box(d, 12.1, 24.0, 31.0, 31.2)
     y = 28.8
     tag(d, (14.6, y), '+12V_IN', 'left', 0.6)
@@ -93,16 +93,16 @@ with schemdraw.Drawing(file='schematic.svg', show=False, canvas='svg') as d:
     tag(d, p5, '+5V', 'right', 0.8)
     d.add(elm.Label().at((24.2, y - 0.6)).label('5V_DCDC', fontsize=8, color='#777'))
     d.add(elm.Label().at((16.8, y + 0.6)).label('VBAT', fontsize=8, color='#777'))
-    d.add(elm.Label().at((12.6, 25.2)).label('D2: az USB nem táplálja vissza a DC-DC-t;\nasztalon USB-ről is megy (VC nélkül a DAC nem él).', halign='left', fontsize=8, color='#555'))
+    d.add(elm.Label().at((12.6, 25.2)).label('D2: USB does not back-feed the DC-DC;\non the bench it also runs from USB (the DAC is dead without VC).', halign='left', fontsize=8, color='#555'))
 
-    # ---------------- Relé + meghajtás ----------------
-    title(d, (32.5, 31.6), 'Relé: pedál ↔ DAC, fék hardveresen bont')
+    # ---------------- Relay + driver ----------------
+    title(d, (32.5, 31.6), 'Relay: pedal ↔ DAC, brake releases it in hardware')
     box(d, 32.1, 13.0, 55.6, 31.2)
-    # tekercs
+    # coil
     tag(d, (36.0, 29.4), 'ST1 (X2-3)', 'up', 0.5)
     d.add(elm.Dot().at((36.0, 29.4)))
     coil = d.add(elm.Inductor2(loops=3).at((36.0, 29.4)).down().length(2.4))
-    d.add(elm.Label().at((35.6, 28.2)).label('K1 tekercs\n(1–16)', halign='right', fontsize=8))
+    d.add(elm.Label().at((35.6, 28.2)).label('K1 coil\n(1–16)', halign='right', fontsize=8))
     d3x = 38.4
     d.add(elm.Line().at((36.0, 29.4)).to((d3x, 29.4)))
     d.add(elm.Line().at(coil.end).to((d3x, coil.end[1])))
@@ -121,24 +121,24 @@ with schemdraw.Drawing(file='schematic.svg', show=False, canvas='svg') as d:
     r1 = d.add(elm.Resistor().at(bnode).left().length(2.0).label('R1 1k', 'top', fontsize=8))
     tag(d, r1.end, 'RELAY (GPIO26)', 'left', 0.4)
     d.add(elm.Label().at((36.5, coil.end[1] + 0.25)).label('COIL_N', halign='left', fontsize=7, color='#777'))
-    d.add(elm.Label().at((32.6, 16.2)).label('ST1− = fékkapcsoló NC ága: fék\nlenyomva → nincs 12 V a tekercsen\n→ a relé elenged, a pedál megy\naz ECU-ra, szoftvertől függetlenül.', halign='left', fontsize=8, color='#555'))
-    # kontaktusok
+    d.add(elm.Label().at((32.6, 16.2)).label('ST1− = NC contact of the brake switch: brake\npressed → no 12 V on the coil\n→ relay releases, the pedal goes\nto the ECU, independent of software.', halign='left', fontsize=8, color='#555'))
+    # contacts
     for i, (com, nc, no, rr, dac, lab) in enumerate([
             ('VPA_OUT', 'VPA_IN', 'VPA_DAC', 'R3', 'DAC_A', 'K1a (4-6-8)'),
             ('VPA2_OUT', 'VPA2_IN', 'VPA2_DAC', 'R4', 'DAC_B', 'K1b (13-11-9)')]):
         yy = 28.4 - i * 6.6
         sw = d.add(elm.SwitchSpdt2().at((47.0, yy)).right().reverse().label(lab, 'top', ofst=0.4))
-        # sw.a = közös (jobb), b/c = két dobás (bal)
+        # sw.a = common (right), b/c = the two throws (left)
         tag(d, sw.a, com + ' (X1)', 'right', 0.6)
         tag(d, sw.b, nc + ' (NC)', 'left', 1.0)
         d.add(elm.Line().at(sw.c).left().length(0.6))
         rx = d.add(elm.Resistor().left().label(f'{rr}\n220', 'bottom').length(2.0))
         tag(d, rx.end, dac, 'left', 0.5)
         d.add(elm.Label().at((sw.c[0] - 0.4, sw.c[1] - 0.45)).label('NO', fontsize=7, color='#777'))
-    d.add(elm.Label().at((41.0, 14.3)).label('nyugalomban (NC): pedál → ECU\nbehúzva (NO): DAC → 220 Ω → ECU', halign='left', fontsize=8, color='#555'))
+    d.add(elm.Label().at((41.0, 14.3)).label('at rest (NC): pedal → ECU\nenergised (NO): DAC → 220 Ω → ECU', halign='left', fontsize=8, color='#555'))
 
-    # ---------------- DAC + szintillesztő ----------------
-    title(d, (56.9, 31.6), 'DAC (VC-ről, arányos) + 3,3→5 V szintillesztő')
+    # ---------------- DAC + level shifter ----------------
+    title(d, (56.9, 31.6), 'DAC (from VC, ratiometric) + 3.3→5 V level shifter')
     box(d, 56.5, 13.0, 80.0, 31.2)
     u2 = ic(d, (72.0, 24.6), 'U2', 'MCP4922', [
         ('left', 1, 'VDD', 'VC'), ('left', 3, 'CS', 'CS_5V'), ('left', 4, 'SCK', 'SCK_5V'), ('left', 5, 'SDI', 'SDI_5V'),
@@ -153,12 +153,12 @@ with schemdraw.Drawing(file='schematic.svg', show=False, canvas='svg') as d:
     for k, xy in enumerate([(61.0, 28.6), (63.6, 28.6)]):
         c = d.add(elm.Capacitor().at(xy).down().length(1.4).label(f'C{k+1}\n100n', 'right', fontsize=8))
         tag(d, xy, 'VC', 'up', 0.4); gnd(d, c.end)
-    d.add(elm.Label().at((65.4, 13.7)).label('VDD = VREF = VC: a kimenet arányos a pedálszenzorral, és sosem nagyobb a VC-nél.\nFirmware: BUF=0, GA=1×, LDAC=GND.', halign='left', fontsize=8, color='#555'))
+    d.add(elm.Label().at((65.4, 13.7)).label('VDD = VREF = VC: the output is ratiometric with the pedal sensor and never exceeds VC.\nFirmware: BUF=0, GA=1×, LDAC=GND.', halign='left', fontsize=8, color='#555'))
 
     # ---------------- ADC ----------------
-    title(d, (0, 19.6), 'Pedál és VC mérése (ADS1115 modul)')
+    title(d, (0, 19.6), 'Pedal and VC measurement (ADS1115 module)')
     box(d, -0.4, 0.0, 25.0, 19.2)
-    u5 = ic(d, (19.6, 11.6), 'U5', 'ADS1115-M modul', [
+    u5 = ic(d, (19.6, 11.6), 'U5', 'ADS1115-M module', [
         ('left', 1, 'VDD', '+3V3'), ('left', 2, 'GND', 'GND'), ('left', 3, 'SCL', 'SCL'), ('left', 4, 'SDA', 'SDA'),
         ('left', 5, 'ADDR', 'GND'), ('left', 6, 'ALRT', None),
         ('right', 7, 'A0', 'ADC_A0'), ('right', 8, 'A1', 'ADC_A1'), ('right', 9, 'A2', 'ADC_A2'), ('right', 10, 'A3', 'E2')], w=2.6, spacing=0.75)
@@ -174,10 +174,10 @@ with schemdraw.Drawing(file='schematic.svg', show=False, canvas='svg') as d:
         cap = d.add(elm.Capacitor().at(cx).down().length(1.6).label(f'{cc}\n100n', 'right', fontsize=8))
         gnd(d, cap.end)
         tag(d, cx, mid, 'up', 0.5)
-    d.add(elm.Label().at((0.0, 4.6)).label('Osztó ½: 5 V → 2,5 V (FSR ±4,096 V). Ugyanaz az osztó a VPA-n és a VC-n,\nígy a VPA/VC arány pontos. E2 közvetlenül az A3-ra (földkülönbség mérése).', halign='left', fontsize=8, color='#555'))
+    d.add(elm.Label().at((0.0, 4.6)).label('Divider ½: 5 V → 2.5 V (FSR ±4.096 V). The same divider on VPA and VC,\nso the VPA/VC ratio is exact. E2 goes directly to A3 (ground offset measurement).', halign='left', fontsize=8, color='#555'))
 
     # ---------------- LM393 ----------------
-    title(d, (26.4, 11.6), 'Sebességjel és STP (LM393)')
+    title(d, (26.4, 11.6), 'Speed signal and STP (LM393)')
     box(d, 26.0, 0.0, 55.6, 11.2)
     u4 = ic(d, (45.4, 6.2), 'U4', 'LM393', [
         ('left', 3, 'IN1+', 'SPD_DIV'), ('left', 2, 'IN1−', 'VTH'), ('left', 5, 'IN2+', 'STP_DIV'), ('left', 6, 'IN2−', 'VTH'),
@@ -193,10 +193,10 @@ with schemdraw.Drawing(file='schematic.svg', show=False, canvas='svg') as d:
         tag(d, m, mid, 'right', 0.5)
     c3 = d.add(elm.Capacitor().at((51.5, 9.4)).down().length(1.4).label('C3\n100n', 'right', fontsize=8))
     tag(d, (51.5, 9.4), '+5V', 'up', 0.4); gnd(d, c3.end)
-    d.add(elm.Label().at((26.4, 1.0)).label('Bemenet ½ osztással, küszöb 1,65 V; 12 V-os és 5 V-os, négyszög és szinusz jelhez is jó.\nNagy impedancia: nem terheli az ECU sebességjelét. A kimenetek nyitott kollektorosak:\na firmware kapcsolja be a GPIO16/17 belső felhúzását.', halign='left', fontsize=8, color='#555'))
+    d.add(elm.Label().at((26.4, 1.0)).label('Input divided by 2, threshold 1.65 V; works for 12 V and 5 V, square and sine signals.\nHigh impedance: does not load the ECU speed signal. The outputs are open collector:\nthe firmware enables the internal pull-ups on GPIO16/17.', halign='left', fontsize=8, color='#555'))
 
     # ---------------- ESP32 + CCS ----------------
-    title(d, (56.9, 11.6), 'ESP32 D1 mini (belső 2×10 sor) és kormánykapcsoló')
+    title(d, (56.9, 11.6), 'ESP32 D1 mini (inner 2×10 rows) and steering-column switch')
     box(d, 56.5, 0.0, 80.0, 11.2)
     u1 = ic(d, (73.4, 5.6), 'U1', 'ESP32-D1-MINI', [
         ('left', 4, 'IO36', 'CCS_ADC'), ('left', 6, 'IO26', 'RELAY'), ('left', 8, 'IO18', 'SCK_3V'), ('left', 10, 'IO19', 'CS_3V'),
@@ -213,4 +213,4 @@ with schemdraw.Drawing(file='schematic.svg', show=False, canvas='svg') as d:
     c7 = d.add(elm.Capacitor().at(ca).down().length(1.4)); d.add(elm.Label().at((58.5, ca[1] - 0.7)).label('C7\n100n', halign='right', fontsize=8))
     gnd(d, c7.end)
     tag(d, ca, 'CCS_ADC', 'right', 0.5)
-    d.add(elm.Label().at((56.8, 0.7)).label('CCS: RES≈0,6 V, SET≈1,3 V, CANCEL≈2,0 V, MAIN≈0 V, semleges 3,3 V', halign='left', fontsize=8, color='#555'))
+    d.add(elm.Label().at((56.8, 0.7)).label('CCS: RES≈0.6 V, SET≈1.3 V, CANCEL≈2.0 V, MAIN≈0 V, neutral 3.3 V', halign='left', fontsize=8, color='#555'))

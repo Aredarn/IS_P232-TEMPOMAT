@@ -195,9 +195,9 @@ The file is `out/hestore_rendeles.xml` (24 lines, exactly one unit). HESTORE car
 **Files:**
 - `IS200_tempomat_gerber_JLCPCB.zip`: upload this to JLCPCB
 - `IS200_tempomat.kicad_pcb`
-- `IS200_tempomat_kapcsolasi_rajz.pdf` / `.png`: the schematic (schemdraw, net-label style)
-- `IS200_tempomat_beultetes.pdf`: assembly drawing
-- `IS200_tempomat_NYAK_rezek.png`, `IS200_tempomat_NYAK_also_fold.png`, `IS200_tempomat_NYAK_szita.png`: PCB images
+- `IS200_tempomat_schematic.pdf` / `.png`: the schematic (schemdraw, net-label style)
+- `IS200_tempomat_assembly.pdf`: assembly drawing
+- `IS200_tempomat_PCB_copper.png`, `IS200_tempomat_PCB_bottom_ground.png`, `IS200_tempomat_PCB_silkscreen.png`: PCB images
 
 ### Regenerating (Ubuntu: `apt install kicad kicad-footprints kicad-symbols`, KiCad 7.0.11, plus Python numpy/scipy/matplotlib)
 

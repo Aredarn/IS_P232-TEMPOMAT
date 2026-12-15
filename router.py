@@ -1,18 +1,18 @@
-"""Egyszerű 2 rétegű rácsos A* autorouter, rip-up-pal, KiCad pcbnew-hoz."""
+"""Simple 2-layer grid A* autorouter with rip-up, for KiCad pcbnew."""
 import heapq, math, sys, time
 import numpy as np
 from scipy.ndimage import distance_transform_edt
 import pcbnew
 
-G = 0.2           # rács (mm)
-CLR = 0.25        # szigetelési távolság (mm)
-MARGIN = 0.16     # diszkretizálási ráhagyás (mm)
+G = 0.2           # grid (mm)
+CLR = 0.25        # clearance (mm)
+MARGIN = 0.16     # discretisation margin (mm)
 VIA_D, VIA_DRILL = 0.8, 0.4
 VIA_COST = 6.0
 LAYER_COST = [1.0, 1.0]
 TURN = 0.5
 WRONGDIR = 0.25
-HW_SIG = 0.15     # fél szélesség 0.3 mm-es pályához
+HW_SIG = 0.15     # half width for a 0.3 mm track
 POWER = {'+12V_IN': 0.3, 'VBAT': 0.3, '5V_DCDC': 0.3, '+5V': 0.3, 'GND': 0.3, 'ST1': 0.25, 'COIL_N': 0.25}
 EDGE_CLR = 0.5
 SQ2 = math.sqrt(2)
@@ -25,8 +25,8 @@ class Router:
         bb = board.GetBoardEdgesBoundingBox()
         self.W = pcbnew.ToMM(bb.GetWidth()); self.H = pcbnew.ToMM(bb.GetHeight())
         self.nx = int(round(self.W / G)) + 1; self.ny = int(round(self.H / G)) + 1
-        self.cu = np.full((2, self.ny, self.nx), -1, np.int32)      # réz: háló id, -2 tiltott réz (NPTH)
-        self.static_block = np.zeros((2, self.ny, self.nx), bool)  # pálya-középvonal tilalom (él, antenna)
+        self.cu = np.full((2, self.ny, self.nx), -1, np.int32)      # copper: net id, -2 = keep-out copper (NPTH)
+        self.static_block = np.zeros((2, self.ny, self.nx), bool)  # track-centreline keep-out (edge, antenna)
         self.nets = {}; self.netname = {}
         self.pads = {}           # net -> list of (cells mask indices, center, layers)
         self.tracks = {}         # net -> list of (layer, [(x,y)...], hw)
@@ -34,7 +34,7 @@ class Router:
         self.trackmask = {}      # net -> bool mask (2,ny,nx)
         yy, xx = np.mgrid[0:self.ny, 0:self.nx]
         self.X = xx * G; self.Y = yy * G
-        # él
+        # edge
         for l in range(2):
             pass
         self.edge_dist = np.minimum.reduce([self.X, self.Y, self.W - self.X, self.H - self.Y])
@@ -76,7 +76,7 @@ class Router:
                 if not cells:
                     cells = [(int(round(cy / G)), int(round(cx / G)))]
                 if not name:
-                    nid = -3   # bekötetlen pad: más hálónak akadály
+                    nid = -3   # unconnected pad: obstacle for other nets
                 else:
                     nid = self.nid(name)
                 for l in lays:
@@ -85,9 +85,9 @@ class Router:
                 if name:
                     self.pads.setdefault(nid, []).append((cells, (cx, cy), lays, fp.GetReference() + '-' + p.GetNumber()))
 
-    # ---------- maszkok ----------
+    # ---------- masks ----------
     def free_mask(self, nid, hw):
-        """hol lehet a nid háló pályájának középvonala (2,ny,nx)"""
+        """where the centreline of a track of net nid may go (2,ny,nx)"""
         need = hw + CLR + MARGIN
         out = np.zeros(self.cu.shape, bool)
         for l in range(2):
@@ -104,7 +104,7 @@ class Router:
         for l in range(2):
             other = (self.cu[l] != -1) & (self.cu[l] != nid)
             ok &= distance_transform_edt(~other) * G >= need
-            ok &= self.cu[l] != nid  # ne padba/meglévő pályába tegyünk vint (egyszerűsítés)
+            ok &= self.cu[l] != nid  # do not place a via on a pad/existing track (simplification)
         ok &= self.ko_dist >= VIA_D / 2 + MARGIN + 0.05
         ok &= self.edge_dist >= VIA_D / 2 + EDGE_CLR
         return ok
@@ -178,7 +178,7 @@ class Router:
                         heapq.heappush(heap, (ng + h(iy, ix), cnt, j)); cnt += 1
         return None
 
-    # ---------- geometria ----------
+    # ---------- geometry ----------
     def paint_seg(self, l, a, c, hw, nid, mask):
         (x0, y0), (x1, y1) = a, c
         pad = hw + G
@@ -198,7 +198,7 @@ class Router:
         mask[l, iy0:iy1 + 1, ix0:ix1 + 1] |= m
 
     def path_to_geom(self, path):
-        """-> list of (layer, [pts]) és via pontok"""
+        """-> list of (layer, [pts]) and via points"""
         runs = []; vias = []
         cur = [path[0]]
         for p in path[1:]:
@@ -240,7 +240,7 @@ class Router:
                     for (iy, ix) in cells: self.cu[l, iy, ix] = nid
         self.tracks.pop(nid, None); self.vias.pop(nid, None)
 
-    # ---------- háló routolás ----------
+    # ---------- net routing ----------
     def route_net(self, nid, verbose=False):
         name = self.netname[nid]
         hw0 = POWER.get(name, HW_SIG)
@@ -251,7 +251,7 @@ class Router:
         tree_cells = [(l, iy, ix) for l in pads[0][2] for (iy, ix) in pads[0][0]]
         ok = True
         while remaining:
-            # legközelebbi hiányzó pad
+            # nearest missing pad
             def dist(i):
                 cx, cy = pads[i][1]
                 return min(math.hypot(cx - pads[j][1][0], cy - pads[j][1][1]) for j in connected)
@@ -262,7 +262,7 @@ class Router:
             for hw in ([hw0, HW_SIG] if hw0 != HW_SIG else [hw0]):
                 free = self.free_mask(nid, hw)
                 viaok = self.via_mask(nid)
-                # saját háló meglévő pályái és padjai mindig szabadok
+                # existing tracks and pads of the own net are always free
                 own = self.cu == nid
                 free |= own
                 xs = [c[2] for c in tree_cells + tgt_cells]; ys = [c[1] for c in tree_cells + tgt_cells]
@@ -285,11 +285,11 @@ class Router:
         return ok
 
     def blockers(self, nid, i_fail):
-        """mely hálók pályái állják útját: A* idegen pályák átjárásával, büntetéssel"""
+        """which nets' tracks are in the way: A* through foreign tracks, with a penalty"""
         pads = self.pads[nid]
         name = self.netname[nid]
         hw = HW_SIG
-        # ideiglenesen: csak padok és statikus akadályok
+        # temporarily: only pads and static obstacles
         save = self.cu.copy()
         for k, m in self.trackmask.items():
             if k != nid: self.cu[m & (self.cu == k)] = -1
@@ -319,7 +319,7 @@ class Router:
                 self.route_net(nid, verbose)
             if not self.failed:
                 return True
-            if verbose: print(f'iter {it}: {len(self.failed)} hiányzó kapcsolat')
+            if verbose: print(f'iter {it}: {len(self.failed)} missing connections')
             # rip-up
             failed_nets = list(dict.fromkeys(n for n, _ in self.failed))
             torip = set()
@@ -330,7 +330,7 @@ class Router:
                 self.ripup(n)
                 rip_count[n] = rip_count.get(n, 0) + 1
             queue = failed_nets + sorted(torip, key=lambda n: rip_count[n])
-            if verbose: print('   újra:', [self.netname[n] for n in queue])
+            if verbose: print('   retry:', [self.netname[n] for n in queue])
         return False
 
     def write(self, board):

@@ -1,4 +1,4 @@
-"""Szitanyomás: referencia+érték a test közepére, csatlakozó-feliratok, modul-körvonalak, cím."""
+"""Silkscreen: reference+value at the body centre, connector labels, module outlines, title."""
 import pcbnew
 from netlist import PARTS
 mm = pcbnew.FromMM
@@ -32,13 +32,13 @@ def apply(b):
         val = PARTS.get(ref, (None, ''))[1]
         val = SHORT.get(val, val)
         lab = ref if ref.startswith('C') else (f'{ref} {val}' if val else ref)
-        # test közepe: a fab-réteg befoglalója
+        # body centre: bounding box of the fab layer
         bb = fp.GetBoundingBox(False, False)
         cx, cy = pcbnew.ToMM(bb.Centre().x), pcbnew.ToMM(bb.Centre().y)
         rot = fp.GetOrientationDegrees()
         size = 0.8
         if ref.startswith('R'):
-            # ellenállás: a test közepe a két pad között
+            # resistor: body centre is between the two pads
             ps = [p.GetPosition() for p in fp.Pads()]
             cx = pcbnew.ToMM(ps[0].x + ps[1].x) / 2; cy = pcbnew.ToMM(ps[0].y + ps[1].y) / 2
             size = 0.8
@@ -58,20 +58,20 @@ def apply(b):
         r.SetLayer(pcbnew.F_SilkS)
 
 def extras(b):
-    # csatlakozók lábkiosztása
+    # connector pinouts
     text(b, 'X1 PEDÁL (E5)', 77.8, 39.4, 0.8, bold=True, just=-1)
     for i, s in enumerate(['1 VPA be', '2 VPA2 be', '3 VPA ki', '4 VPA2 ki', '5 VC', '6 E2']):
-        text(b, s, 78.6, 41.0 + i * 1.35, 0.8, just=-1)  # felülírva lent, ha ütközik
+        text(b, s, 78.6, 41.0 + i * 1.35, 0.8, just=-1)  # overridden below if it collides
     text(b, 'X2 12V', 1.0, 21.6, 0.9, bold=True, just=-1)
     for i, s in enumerate(['1 +B (E2-16)', '2 GND (E1)', '3 ST1- (E3-12)', '4 STP (E3-6)', '5 CCS (E3-22)', '6 SPD (E3-28)']):
         text(b, s, 13.8, 30.4 + i * 1.3, 0.8, just=-1)
-    # modulok
+    # modules
     text(b, 'K1 G5V-2', 72.6, 46.0, 0.9, rot=90, bold=True)
     text(b, 'PS1 TSR1-2450', 17.0, 8.4, 0.8)
     text(b, 'Q1 BC337', 81.5, 30.0, 0.8)
     text(b, 'D3 1N4148', 73.2, 30.4, 0.8)
     text(b, 'D4 TVS', 31.8, 6.0, 0.8, rot=90)
-    # ADS1115 modul test
+    # ADS1115 module body
     rect(b, 64.2, 1.4, 81.6, 28.6)
     text(b, 'U5 ADS1115 modul', 72.5, 13.0, 1.0, bold=True)
     text(b, '1. láb (fent) = VDD', 72.5, 15.2, 0.8)
@@ -79,6 +79,6 @@ def extras(b):
     text(b, 'U1 ESP32 D1 mini', 47.0, 40.0, 1.2, bold=True)
     text(b, 'csak a 2x10 belső sor', 47.0, 42.0, 0.8)
     text(b, 'ANTENNA', 47.0, 29.4, 1.0)
-    # cím
+    # title
     text(b, 'IS200 tempomat v1.0', 14.0, 61.6, 1.0, bold=True)
     text(b, '2026-12', 26.0, 61.6, 0.8)

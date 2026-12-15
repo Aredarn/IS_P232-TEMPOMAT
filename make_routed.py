@@ -4,7 +4,7 @@ import router
 from router import Router
 mm = pcbnew.FromMM
 
-ANT = (31.7, 25.6, 62.3, 33.2)       # ESP32 antenna alatti tiltott terület (mm)
+ANT = (31.7, 25.6, 62.3, 33.2)       # keep-out area under the ESP32 antenna (mm)
 
 def zones(b):
     gnd = b.FindNet('GND')
@@ -41,12 +41,12 @@ if __name__ == '__main__':
         xs = [p[1][0] for p in pads]; ys = [p[1][1] for p in pads]
         lens[nid] = (max(xs) - min(xs)) + (max(ys) - min(ys))
     gnd = r.nets['GND']
-    router.LAYER_COST[:] = [1.0, 7.0]        # B.Cu = föld-sík: csak rövid átkötésekre
-    order = sorted([n for n in r.pads if n != gnd], key=lambda n: lens[n])   # GND-t a sík köti
+    router.LAYER_COST[:] = [1.0, 7.0]        # B.Cu = ground plane: short jumpers only
+    order = sorted([n for n in r.pads if n != gnd], key=lambda n: lens[n])   # GND is connected by the plane
     t0 = time.time()
     ok = r.run(order, max_iter=10)
     print('routing ok:', ok, f'{time.time()-t0:.0f}s')
-    # varratvinek GND-re 4 mm-es rácson, ahol szabad
+    # GND stitching vias on a 4 mm grid where free
     vm = r.via_mask(gnd)
     import numpy as np
     stitch = []

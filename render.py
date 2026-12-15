@@ -1,4 +1,4 @@
-"""Átlátható render: F.Cu piros, B.Cu kék, padok, vinek, alkatrész-körvonalak, referenciák."""
+"""Readable render: F.Cu red, B.Cu blue, pads, vias, part outlines, references."""
 import sys, pcbnew, matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

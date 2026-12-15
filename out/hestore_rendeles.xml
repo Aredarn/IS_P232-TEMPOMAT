@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hestore>
+  <!-- IS200 ESP32 tempomat, NYÁK v1.0 – pontosan 1 egységhez, tartalék nélkül -->
+  <!-- Vezérlés -->
+  <item cid="100.429.50" quantity="1"><![CDATA[U1 ESP32-D1-MINI fejlesztőpanel]]></item>
+  <item cid="100.477.35" quantity="1"><![CDATA[U2 MCP4922-E/P DAC, DIP14]]></item>
+  <item cid="100.215.74" quantity="1"><![CDATA[U3 74HCT125 szintillesztő, DIP14]]></item>
+  <item cid="100.430.37" quantity="1"><![CDATA[U4 LM393-CF komparátor, DIP8]]></item>
+  <item cid="100.417.98" quantity="1"><![CDATA[U5 ADS1115-M ADC modul]]></item>
+  <!-- Relé és meghajtás -->
+  <item cid="100.414.40" quantity="1"><![CDATA[K1 G5V2-12 Omron relé, DPDT, 12 V]]></item>
+  <item cid="100.207.96" quantity="1"><![CDATA[Q1 BC337-40 tranzisztor]]></item>
+  <item cid="100.230.64" quantity="1"><![CDATA[D3 1N4148 dióda]]></item>
+  <!-- Táp és védelem -->
+  <item cid="100.407.21" quantity="1"><![CDATA[PS1 TSR1-2450 DC/DC 5 V, 1 A]]></item>
+  <item cid="100.222.55" quantity="2"><![CDATA[D1, D2 1N5822 Schottky]]></item>
+  <item cid="100.375.81" quantity="1"><![CDATA[D4 P6SMB24CAT3G TVS]]></item>
+  <!-- Passzívok -->
+  <item cid="100.205.64" quantity="14"><![CDATA[100 K 1% fémréteg ellenállás (R2, R5-R16, R18)]]></item>
+  <item cid="100.205.17" quantity="2"><![CDATA[1 K 1% fémréteg ellenállás (R1, R17)]]></item>
+  <item cid="100.205.00" quantity="2"><![CDATA[220 R 1% fémréteg ellenállás (R3, R4)]]></item>
+  <item cid="100.259.92" quantity="7"><![CDATA[100 nF / 50V kerámia kondenzátor (C1-C7)]]></item>
+  <!-- Foglalatok, tüskesor -->
+  <item cid="100.231.33" quantity="2"><![CDATA[DIL14 lemezes IC foglalat (U2, U3)]]></item>
+  <item cid="100.231.32" quantity="1"><![CDATA[DIL08 lemezes IC foglalat (U4)]]></item>
+  <item cid="100.261.61" quantity="1"><![CDATA[ZL201-40G tüskesor, 40 pin (ESP32 2x10, ADS1115 1x10)]]></item>
+  <!-- Csatlakozók: NYÁK-ra 90°-os fejléc, kábelre mama-ház -->
+  <item cid="100.275.32" quantity="1"><![CDATA[X1 43045-0600 MicroFit dugó 90° 6 pin (NYÁK)]]></item>
+  <item cid="100.356.30" quantity="1"><![CDATA[X2 43045-0800 MicroFit dugó 90° 8 pin (NYÁK)]]></item>
+  <item cid="100.281.87" quantity="1"><![CDATA[43025-0600 MicroFit mama-ház 6 pin (X1 kábel)]]></item>
+  <item cid="100.356.43" quantity="1"><![CDATA[43025-0800 MicroFit mama-ház 8 pin (X2 kábel)]]></item>
+  <!-- Áthidaló dugó (doboz nélküli üzemhez) -->
+  <item cid="100.356.47" quantity="1"><![CDATA[43020-0600 MicroFit papa-ház 6 pin (áthidaló dugó)]]></item>
+  <item cid="100.356.48" quantity="4"><![CDATA[43031-0007 MicroFit papa érintkező (áthidaló dugó)]]></item>
+</hestore>

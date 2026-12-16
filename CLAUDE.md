@@ -234,6 +234,7 @@ kicad-cli pcb export drill -o gerber/ --format excellon --drill-origin absolute 
 6. **Optional:** a nicer hand-tidy of the routing in KiCad (it is electrically fine as is).
 
 ## 9. Links
+- **Car notes** (throttle-response / pedal-remap limits, P1126 start-up diagnosis, connector part numbers): `docs/car-notes.md`
 - **Claude Doc** (description, wiring, safety rules, test order, ECU pinout tab with drawings for both ECUs): https://claude.ai/artifact/JZfnfsaVhD5o7jGy5pp2Wx
 - **Interactive 3D model of the box** (older design, exploded view, switchable data-cable view): https://claude.ai/artifact/KyvkJJFXh1sySTCkmgpNCU
 - **RM684E service manual index** (EWD452E is in the same place): https://jdmfsm.info/Auto/Japan/Lexus/IS/XE10%20IS200%20IS300%20(1998-2005)/2001%20IS200%20Service%20Manual%20Europe%20(RM684E)/site/index.html

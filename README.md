@@ -147,6 +147,10 @@ The router is deterministic and takes about 15 s per run.
 3. Measure on the car: APPS curve (VPA vs VPA2 in XY mode, plus VC and E2), SPD waveform/level and pulses/km, stalk resistances, ST1−/STP levels, ECU terminal type. Note that the ECU pinout drawings are ECU-side views; the harness plug is their mirror image.
 4. Write the firmware (ESP-IDF or Arduino).
 
+## Car notes
+
+See [docs/car-notes.md](docs/car-notes.md): whether the box can speed up ETCS-i throttle response, a diagnosis plan for the intermittent P1126 (magnetic clutch) at start-up, and Toyota connector part numbers (throttle body, ECU plugs, fog lights).
+
 ## Sources
 
 - Lexus IS200 service manual RM684E and wiring diagram EWD452E.
